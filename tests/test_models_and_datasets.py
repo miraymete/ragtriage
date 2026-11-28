@@ -87,6 +87,13 @@ def test_load_documents_says_when_the_folder_does_not_exist(tmp_path):
         load_documents(tmp_path / "typo")
 
 
+def test_load_documents_says_when_the_path_is_a_file(tmp_path):
+    file = tmp_path / "a.txt"
+    file.write_text("x", encoding="utf-8")
+    with pytest.raises(ValueError, match="must be a folder"):
+        load_documents(file)
+
+
 @pytest.mark.parametrize(
     ("line", "message"),
     [
