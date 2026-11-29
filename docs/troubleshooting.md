@@ -52,7 +52,7 @@ The configs in `examples/xquad_tr/` read `data/xquad_tr/`, which is not in the r
 it, a run stops with an error such as:
 
 ```text
-error: no .txt files in ...\examples\xquad_tr\..\..\data\xquad_tr\dev\docs
+error: documents folder not found: ...\examples\xquad_tr\..\..\data\xquad_tr\dev\docs
 ```
 
 Build the data once from the repository root. It downloads about 712 KB and checks its SHA-256:
