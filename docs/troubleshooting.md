@@ -112,3 +112,25 @@ ragtriage run CONFIG --html report.html --html-depth 5
 
 What the compact page keeps and leaves out is described in
 [Report detail and size](../README.md#report-detail-and-size).
+
+## Statistics and paired-comparison options are rejected
+
+`--stats`, `--baseline`, `--candidate` and `--group-stats` check their input before anything is
+computed, and stop with exit code 2. The messages and what to do:
+
+| Message | Cause and fix |
+|---|---|
+| `error: --baseline and --candidate must be given together` | A paired comparison needs both. Give both flags, or neither. |
+| `error: unknown experiment 'x'; choose from [...]` | The name must match an experiment's `name` in the config exactly, including case, spaces and commas. Copy it from the list in the message. |
+| `error: --baseline and --candidate must name different experiments` | An experiment cannot be compared with itself. The difference is always candidate minus baseline. |
+| `error: group statistics need a group for every scored question; 21 have none, e.g. ['q01', ...]` | `--group-stats` resamples whole groups, such as source articles, so every scored question in the test set needs a `group` field. The quickstart test set has none; the XQuAD-tr one does. Without groups, use `--stats` instead. |
+
+Quote experiment names that contain spaces:
+
+```bash
+ragtriage run examples/turkish_quickstart/config.yaml --stats \
+  --baseline "fixed 300, naive" --candidate "fixed 300, prefix"
+```
+
+What the intervals and p-values mean, and what they assume, is in
+[Uncertainty and paired comparison](../README.md#uncertainty-and-paired-comparison).
