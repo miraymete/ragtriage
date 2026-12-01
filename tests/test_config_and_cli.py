@@ -273,3 +273,45 @@ def test_load_config_rejects_a_blank_experiment_name(workspace, name):
     )
     with pytest.raises(ValidationError, match="name must not be blank"):
         load_config(path)
+
+
+@pytest.mark.parametrize(
+    "retriever",
+    ["{type: bm25, k1: .inf}", "{type: bm25, b: .nan}"],
+)
+def test_load_config_rejects_non_finite_bm25_numbers(workspace, retriever):
+    path = write_config(
+        workspace,
+        f"""\
+        documents: docs
+        dataset: qa.jsonl
+        experiments:
+          - name: a
+            chunker: {{type: fixed, size: 10}}
+            retriever: {retriever}
+        """,
+    )
+    with pytest.raises(ValidationError, match="finite"):
+        load_config(path)
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["timeout_s: .inf", "price_per_mtok: {input_per_mtok: .inf, output_per_mtok: 1}"],
+)
+def test_load_config_rejects_non_finite_generator_numbers(workspace, field):
+    path = write_config(
+        workspace,
+        f"""\
+        documents: docs
+        dataset: qa.jsonl
+        experiments:
+          - name: a
+            chunker: {{type: fixed, size: 10}}
+            retriever: {{type: bm25}}
+        generation:
+          generator: {{provider: anthropic, model: m, {field}}}
+        """,
+    )
+    with pytest.raises(ValidationError, match="finite"):
+        load_config(path)

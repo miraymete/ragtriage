@@ -78,8 +78,8 @@ EmbedderSpec = Annotated[HashingEmbedderSpec | SentenceTransformerSpec, Field(di
 class BM25Spec(_Spec):
     type: Literal["bm25"]
     tokenizer: Literal["naive", "turkish", "turkish_prefix"] = "turkish"
-    k1: float = Field(default=1.5, ge=0)
-    b: float = Field(default=0.75, ge=0, le=1)
+    k1: float = Field(default=1.5, ge=0, allow_inf_nan=False)
+    b: float = Field(default=0.75, ge=0, le=1, allow_inf_nan=False)
 
 
 class VectorSpec(_Spec):
@@ -107,8 +107,8 @@ class Experiment(_Spec):
 class PriceSpec(_Spec):
     """USD per million tokens. Prices change, so they are never built in."""
 
-    input_per_mtok: float = Field(ge=0)
-    output_per_mtok: float = Field(ge=0)
+    input_per_mtok: float = Field(ge=0, allow_inf_nan=False)
+    output_per_mtok: float = Field(ge=0, allow_inf_nan=False)
 
 
 class AnthropicSpec(_Spec):
@@ -120,7 +120,7 @@ class AnthropicSpec(_Spec):
     effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
     # Retries are done by the SDK, and only there.
     max_retries: int = Field(default=2, ge=0)
-    timeout_s: float = Field(default=120.0, gt=0)
+    timeout_s: float = Field(default=120.0, gt=0, allow_inf_nan=False)
     price_per_mtok: PriceSpec | None = None
 
     _model_not_blank = field_validator("model")(_not_blank)
