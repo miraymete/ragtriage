@@ -408,6 +408,15 @@ def run(
     if html is None and (html_detail is not None or html_depth is not None):
         typer.echo("error: --html-detail and --html-depth need --html", err=True)
         raise typer.Exit(code=2)
+    # An output path that is a folder would only fail after the whole run (or paid generation).
+    for flag, target in (("--out", out), ("--html", html)):
+        if target is not None and target.is_dir():
+            typer.echo(
+                f"error: {flag} {str(target)!r} is a folder; give a file name, "
+                f"for example {flag} results/{'run.json' if flag == '--out' else 'report.html'}",
+                err=True,
+            )
+            raise typer.Exit(code=2)
     report_options = ReportOptions(detail=html_detail or HtmlDetail.COMPACT, max_rank=html_depth)
     try:
         bootstrap = BootstrapSettings(confidence=confidence, n_resamples=resamples, seed=seed)

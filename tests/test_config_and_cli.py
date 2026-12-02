@@ -209,6 +209,19 @@ def test_cli_creates_missing_folders_for_its_outputs(workspace):
     assert html.read_text("utf-8").startswith("<!doctype html>")
 
 
+@pytest.mark.parametrize("flag", ["--out", "--html"])
+def test_cli_rejects_an_output_path_that_is_a_folder_before_running(workspace, flag):
+    # Otherwise the run finishes (and may pay for generation) and then dies with a traceback.
+    folder = workspace / "results"
+    folder.mkdir()
+    result = runner.invoke(app, ["run", str(write_config(workspace)), flag, str(folder)])
+    assert result.exit_code == 2
+    assert f"error: {flag}" in result.output
+    assert "is a folder" in result.output
+    assert "Traceback" not in result.output
+    assert "Scored" not in result.output
+
+
 def test_cli_failures_flag_names_the_failed_question(workspace):
     (workspace / "qa.jsonl").write_text(
         '{"id": "q9", "question": "zürafa", '
