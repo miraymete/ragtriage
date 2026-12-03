@@ -2,6 +2,7 @@ import json
 import textwrap
 
 import pytest
+import yaml
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
@@ -327,4 +328,14 @@ def test_load_config_rejects_non_finite_generator_numbers(workspace, field):
         """,
     )
     with pytest.raises(ValidationError, match="finite"):
+        load_config(path)
+
+
+def test_duplicate_yaml_keys_are_rejected(workspace):
+    path = write_config(
+        workspace,
+        "documents: docs\ndataset: qa.jsonl\nk: 3\nk: 10\nexperiments:"
+        + EXPERIMENT.format(name="one"),
+    )
+    with pytest.raises(yaml.YAMLError, match="duplicate key 'k'"):
         load_config(path)

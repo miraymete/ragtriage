@@ -177,11 +177,29 @@ class EvalConfig(_Spec):
         return self
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that rejects a repeated key instead of silently keeping the last value."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[object, object]:
+        seen: set[object] = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=True)
+            if isinstance(key, str) and key in seen:
+                raise yaml.constructor.ConstructorError(
+                    None,
+                    None,
+                    f"duplicate key {key!r}; the later value would replace the earlier one",
+                    key_node.start_mark,
+                )
+            seen.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
 def load_config(path: str | Path) -> EvalConfig:
     """Read a config file. Relative paths inside it are relative to the file, not the shell."""
     path = Path(path)
     with path.open(encoding="utf-8") as handle:
-        raw = yaml.safe_load(handle)
+        raw = yaml.load(handle, Loader=_UniqueKeyLoader)
     if not isinstance(raw, dict):
         raise ValueError(f"{path}: expected a mapping at the top level")
     config = EvalConfig.model_validate(raw)
