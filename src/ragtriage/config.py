@@ -198,8 +198,13 @@ class _UniqueKeyLoader(yaml.SafeLoader):
 def load_config(path: str | Path) -> EvalConfig:
     """Read a config file. Relative paths inside it are relative to the file, not the shell."""
     path = Path(path)
-    with path.open(encoding="utf-8") as handle:
-        raw = yaml.load(handle, Loader=_UniqueKeyLoader)
+    try:
+        with path.open(encoding="utf-8") as handle:
+            raw = yaml.load(handle, Loader=_UniqueKeyLoader)
+    except UnicodeDecodeError as error:
+        raise ValueError(
+            f"{path}: not valid UTF-8 ({error.reason}); save the file as UTF-8"
+        ) from error
     if not isinstance(raw, dict):
         raise ValueError(f"{path}: expected a mapping at the top level")
     config = EvalConfig.model_validate(raw)
