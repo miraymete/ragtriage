@@ -9,6 +9,9 @@ start with `error:` and exit with code 2.
 error: [Errno 2] No such file or directory: 'examples/turkish_quickstart/config.yaml'
 ```
 
+If the config path is a folder, the error says so (`config path '...' is a folder; give the YAML
+file itself`): pass the `.yaml` file, not its folder.
+
 Paths are resolved in two different places:
 
 | Path | Relative to |

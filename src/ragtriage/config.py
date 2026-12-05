@@ -198,6 +198,8 @@ class _UniqueKeyLoader(yaml.SafeLoader):
 def load_config(path: str | Path) -> EvalConfig:
     """Read a config file. Relative paths inside it are relative to the file, not the shell."""
     path = Path(path)
+    if path.is_dir():
+        raise ValueError(f"config path {str(path)!r} is a folder; give the YAML file itself")
     try:
         with path.open(encoding="utf-8") as handle:
             raw = yaml.load(handle, Loader=_UniqueKeyLoader)

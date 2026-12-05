@@ -346,3 +346,10 @@ def test_load_config_names_the_file_when_it_is_not_utf8(workspace):
     path.write_bytes("documents: dökümanlar\n".encode("cp1254"))
     with pytest.raises(ValueError, match=r"latin1\.yaml.*not valid UTF-8"):
         load_config(path)
+
+
+def test_cli_says_when_the_config_path_is_a_folder(workspace):
+    result = runner.invoke(app, ["run", str(workspace)])
+    assert result.exit_code == 2
+    assert "is a folder" in result.output
+    assert "Errno" not in result.output
