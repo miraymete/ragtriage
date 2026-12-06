@@ -6,7 +6,7 @@ start with `error:` and exit with code 2.
 ## A file is not found
 
 ```text
-error: [Errno 2] No such file or directory: 'examples/turkish_quickstart/config.yaml'
+error: config file not found: 'examples/turkish_quickstart/config.yaml' (relative to the current folder)
 ```
 
 If the config path is a folder, the error says so (`config path '...' is a folder; give the YAML

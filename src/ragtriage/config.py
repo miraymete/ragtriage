@@ -203,6 +203,10 @@ def load_config(path: str | Path) -> EvalConfig:
     try:
         with path.open(encoding="utf-8") as handle:
             raw = yaml.load(handle, Loader=_UniqueKeyLoader)
+    except FileNotFoundError as error:
+        raise ValueError(
+            f"config file not found: {str(path)!r} (relative to the current folder)"
+        ) from error
     except UnicodeDecodeError as error:
         raise ValueError(
             f"{path}: not valid UTF-8 ({error.reason}); save the file as UTF-8"

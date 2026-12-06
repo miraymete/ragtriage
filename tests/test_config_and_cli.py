@@ -353,3 +353,12 @@ def test_cli_says_when_the_config_path_is_a_folder(workspace):
     assert result.exit_code == 2
     assert "is a folder" in result.output
     assert "Errno" not in result.output
+
+
+def test_cli_says_when_the_config_file_does_not_exist(workspace):
+    missing = workspace / "nope.yaml"
+    result = runner.invoke(app, ["run", str(missing)])
+    assert result.exit_code == 2
+    assert "config file not found" in result.output
+    assert "nope.yaml" in result.output
+    assert "Errno" not in result.output
