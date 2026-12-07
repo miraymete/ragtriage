@@ -417,6 +417,16 @@ def run(
                 err=True,
             )
             raise typer.Exit(code=2)
+    # Check the option values here so the message names the flag, not a pydantic field.
+    if not 0 < confidence < 1:
+        typer.echo(
+            f"error: --confidence must be between 0 and 1, exclusive; got {confidence}", err=True
+        )
+        raise typer.Exit(code=2)
+    for flag, count in (("--resamples", resamples), ("--permutations", permutations)):
+        if count < 1:
+            typer.echo(f"error: {flag} must be at least 1; got {count}", err=True)
+            raise typer.Exit(code=2)
     report_options = ReportOptions(detail=html_detail or HtmlDetail.COMPACT, max_rank=html_depth)
     try:
         bootstrap = BootstrapSettings(confidence=confidence, n_resamples=resamples, seed=seed)

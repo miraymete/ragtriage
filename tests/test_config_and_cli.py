@@ -223,6 +223,23 @@ def test_cli_rejects_an_output_path_that_is_a_folder_before_running(workspace, f
     assert "Scored" not in result.output
 
 
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["--confidence", "2"], "--confidence must be between 0 and 1"),
+        (["--confidence", "0"], "--confidence must be between 0 and 1"),
+        (["--resamples", "0"], "--resamples must be at least 1"),
+        (["--permutations", "0"], "--permutations must be at least 1"),
+    ],
+)
+def test_cli_names_the_flag_for_a_bad_statistics_value(workspace, args, message):
+    # Without this the user saw "1 validation error for BootstrapSettings / n_resamples ...".
+    result = runner.invoke(app, ["run", str(write_config(workspace)), *args])
+    assert result.exit_code == 2
+    assert f"error: {message}" in result.output
+    assert "validation error" not in result.output
+
+
 def test_cli_failures_flag_names_the_failed_question(workspace):
     (workspace / "qa.jsonl").write_text(
         '{"id": "q9", "question": "zürafa", '

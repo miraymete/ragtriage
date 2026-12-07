@@ -126,6 +126,8 @@ computed, and stop with exit code 2. The messages and what to do:
 | `error: --baseline and --candidate must be given together` | A paired comparison needs both. Give both flags, or neither. |
 | `error: unknown experiment 'x'; choose from [...]` | The name must match an experiment's `name` in the config exactly, including case, spaces and commas. Copy it from the list in the message. |
 | `error: --baseline and --candidate must name different experiments` | An experiment cannot be compared with itself. The difference is always candidate minus baseline. |
+| `error: --confidence must be between 0 and 1, exclusive; got 2.0` | `--confidence` is a fraction such as `0.95`, not a percentage. |
+| `error: --resamples must be at least 1; got 0` (also `--permutations`) | Both counts need at least one draw. The defaults are 10000 and 100000. |
 | `error: group statistics need a group for every scored question; 21 have none, e.g. ['q01', ...]` | `--group-stats` resamples whole groups, such as source articles, so every scored question in the test set needs a `group` field. The quickstart test set has none; the XQuAD-tr one does. Without groups, use `--stats` instead. |
 
 Quote experiment names that contain spaces:
