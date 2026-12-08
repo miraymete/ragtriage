@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -68,12 +68,26 @@ def _parse_evidence(raw: dict[str, Any], documents: Mapping[str, Document]) -> E
     return evidence
 
 
+def _lines(path: str | Path, handle: Iterable[str]) -> Iterator[str]:
+    """Yield lines, naming the file when its bytes are not UTF-8."""
+    try:
+        yield from handle
+    except UnicodeDecodeError as error:
+        raise ValueError(
+            f"{path}: not valid UTF-8 ({error.reason}); save the file as UTF-8"
+        ) from error
+
+
 def load_qa_examples(path: str | Path, documents: Mapping[str, Document]) -> list[QAExample]:
     """Read a JSONL test set. Each evidence item has `doc_id` plus `quote` or `start`/`end`."""
+    if Path(path).is_dir():
+        raise ValueError(f"test set must be a JSONL file, but this is a folder: {path}")
+    if not Path(path).exists():
+        raise ValueError(f"test set not found: {path}")
     examples: list[QAExample] = []
     seen_ids: dict[str, int] = {}
     with Path(path).open(encoding="utf-8") as handle:
-        for line_number, line in enumerate(handle, start=1):
+        for line_number, line in enumerate(_lines(path, handle), start=1):
             if not line.strip():
                 continue
             try:

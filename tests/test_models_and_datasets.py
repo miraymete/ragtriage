@@ -156,3 +156,20 @@ def test_load_documents_names_the_file_that_is_not_utf8(tmp_path):
     (tmp_path / "bad.txt").write_bytes("İzmir".encode("cp1254") + b"\xff")
     with pytest.raises(ValueError, match=r"bad\.txt.*not valid UTF-8"):
         load_documents(tmp_path)
+
+
+def test_test_set_says_when_the_file_does_not_exist(tmp_path):
+    with pytest.raises(ValueError, match=r"test set not found: .*typo\.jsonl"):
+        load_qa_examples(tmp_path / "typo.jsonl", {"d": DOCUMENT})
+
+
+def test_test_set_says_when_the_path_is_a_folder(tmp_path):
+    with pytest.raises(ValueError, match="test set must be a JSONL file, but this is a folder"):
+        load_qa_examples(tmp_path, {"d": DOCUMENT})
+
+
+def test_test_set_says_when_the_file_is_not_utf8(tmp_path):
+    path = tmp_path / "qa.jsonl"
+    path.write_bytes(b'{"id": "q1", "question": "\xff"}\n')
+    with pytest.raises(ValueError, match=r"qa\.jsonl: not valid UTF-8"):
+        load_qa_examples(path, {"d": DOCUMENT})
