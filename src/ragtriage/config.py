@@ -6,13 +6,31 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from ragtriage.pipelines.chunking import validate_fixed
 
 
 class _Spec(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _no_bool_for_numbers(cls, data: object) -> object:
+        # YAML turns `yes` and `true` into booleans, and pydantic would read them as 1.
+        if isinstance(data, dict):
+            for name, field in cls.model_fields.items():
+                if isinstance(data.get(name), bool) and field.annotation is not bool:
+                    raise ValueError(
+                        f"{name}: got a yes/no value ({data[name]}), not a number or text"
+                    )
+        return data
 
 
 def _not_blank(value: str) -> str:

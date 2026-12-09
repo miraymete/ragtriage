@@ -358,6 +358,19 @@ def test_duplicate_yaml_keys_are_rejected(workspace):
         load_config(path)
 
 
+@pytest.mark.parametrize("value", ["true", "yes"])
+def test_load_config_rejects_a_yes_or_no_where_a_number_is_expected(workspace, value):
+    # YAML reads `yes` and `true` as booleans, and pydantic would turn them into the number 1.
+    path = workspace / "bool.yaml"
+    path.write_text(
+        f"documents: docs\ndataset: qa.jsonl\nk: {value}\nexperiments:"
+        + EXPERIMENT.format(name="one"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValidationError, match="yes/no value"):
+        load_config(path)
+
+
 def test_load_config_names_the_file_when_it_is_not_utf8(workspace):
     path = workspace / "latin1.yaml"
     path.write_bytes("documents: dökümanlar\n".encode("cp1254"))
