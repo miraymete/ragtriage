@@ -139,3 +139,26 @@ ragtriage run examples/turkish_quickstart/config.yaml --stats \
 
 What the intervals and p-values mean, and what they assume, is in
 [Uncertainty and paired comparison](../README.md#uncertainty-and-paired-comparison).
+
+## The config file is rejected
+
+The YAML file is checked in full before any model loads or any API call is made, and a problem stops
+the run with exit code 2. Most messages come from pydantic and start with `N validation errors for
+EvalConfig`; the line after it is the path to the bad setting (`experiments.0.chunker.fixed.ovrlap`
+means the first experiment's chunker). When an experiment itself is invalid, pydantic also adds
+`experiments: Tuple should have at least 1 item after validation, not 0`. That line is a side effect:
+fix the first error and it goes away.
+
+| Message | Cause and fix |
+|---|---|
+| `error: duplicate key 'k'; the later value would replace the earlier one` | The same key appears twice in one mapping, and the message gives the line. Delete one. |
+| `Extra inputs are not permitted` | A misspelled or unknown setting, such as `ovrlap` for `overlap`. Unknown keys are errors so that a typo cannot silently fall back to a default. |
+| `Input tag 'bm52' found using 'type' does not match any of the expected tags: 'bm25', 'vector'` | The `type` of a chunker, retriever or embedder is misspelled. The message lists the valid values. |
+| `got a yes/no value (True), not a number or text` | YAML reads `yes`, `no`, `on`, `off`, `true` and `false` as booleans. Use a number or a quoted string. |
+| `Input should be a finite number` | `.nan` and `.inf` are rejected for BM25, timeout and price settings. |
+| `depth (5) must exceed k (5), or ranking failures cannot be told apart from retrieval failures` | Only the top `k` chunks go to the generator, and the failure types need results deeper than that. Raise `depth` or lower `k`. |
+| `duplicate experiment names: [...]` | Experiment names label the rows of every table, so each must be unique. |
+| `experiment name must not be blank` or `model must not be blank` | A name made only of spaces counts as empty. |
+| `config path '...' is a folder; give the YAML file itself` | Pass the `.yaml` file, not its folder. |
+| `...: not valid UTF-8 (...); save the file as UTF-8` | Re-save the file as UTF-8, for example in the editor's encoding menu. |
+| `cache path '...' is a directory; give a file name` | `generation.cache.path` must name a file such as `.ragtriage_cache/responses.sqlite`. |
