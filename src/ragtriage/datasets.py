@@ -59,6 +59,13 @@ def _parse_evidence(raw: dict[str, Any], documents: Mapping[str, Document]) -> E
     if doc_id not in documents:
         raise ValueError(f"unknown document {doc_id!r}")
     if "quote" in raw:
+        # Without this, a typo such as `grde` or a leftover `start`/`end` would be dropped silently.
+        extra = sorted(set(raw) - {"doc_id", "quote", "grade"})
+        if extra:
+            raise ValueError(
+                f"unknown key(s) {extra} in evidence for {doc_id!r}; "
+                "with 'quote' only 'doc_id' and 'grade' are allowed"
+            )
         if not isinstance(raw["quote"], str) or not raw["quote"]:
             raise ValueError(f"quote must be a non-empty string in {doc_id!r}: {raw['quote']!r}")
         return resolve_quote(documents[doc_id], raw["quote"], raw.get("grade", 1))

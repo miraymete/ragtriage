@@ -109,6 +109,16 @@ def test_load_documents_says_when_the_path_is_a_file(tmp_path):
             '{"id": "q", "question": "?", "evidence": [{"doc_id": "d", "quote": 5}]}',
             "quote must be a non-empty string",
         ),
+        (
+            '{"id": "q", "question": "?", '
+            '"evidence": [{"doc_id": "d", "quote": "Ankara", "grde": 2}]}',
+            "unknown key.*grde",
+        ),
+        (
+            '{"id": "q", "question": "?", '
+            '"evidence": [{"doc_id": "d", "quote": "Ankara", "start": 0, "end": 3}]}',
+            "unknown key.*end.*start|unknown key.*start.*end",
+        ),
     ],
 )
 def test_malformed_test_set_lines_give_a_clear_error(tmp_path, line, message):
