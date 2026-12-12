@@ -104,7 +104,18 @@ def load_qa_examples(path: str | Path, documents: Mapping[str, Document]) -> lis
                 evidence = raw.get("evidence", [])
                 if not isinstance(evidence, list):
                     raise ValueError(f"'evidence' must be a list, got {type(evidence).__name__}")
-                raw["evidence"] = [_parse_evidence(e, documents) for e in evidence]
+                parsed = [_parse_evidence(e, documents) for e in evidence]
+                spans = set()
+                for item in parsed:
+                    # Each item is one gold item, so a repeat would be counted as a second one.
+                    span = (item.doc_id, item.start, item.end)
+                    if span in spans:
+                        raise ValueError(
+                            f"the same evidence span [{item.start}, {item.end}) is listed more "
+                            f"than once for {item.doc_id!r}"
+                        )
+                    spans.add(span)
+                raw["evidence"] = parsed
                 example = QAExample.model_validate(raw)
                 if example.id in seen_ids:
                     raise ValueError(

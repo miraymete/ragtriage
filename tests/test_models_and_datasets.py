@@ -128,6 +128,22 @@ def test_malformed_test_set_lines_give_a_clear_error(tmp_path, line, message):
         load_qa_examples(path, {"d": DOCUMENT})
 
 
+def test_the_same_evidence_span_listed_twice_is_rejected(tmp_path):
+    # A quote and offsets that point at the same text would count as two gold items.
+    path = tmp_path / "qa.jsonl"
+    evidence = [
+        {"doc_id": "d", "quote": "İzmir"},
+        {
+            "doc_id": "d",
+            "start": DOCUMENT.text.index("İzmir"),
+            "end": 5 + DOCUMENT.text.index("İzmir"),
+        },
+    ]
+    write_jsonl(path, [{"id": "q1", "question": "?", "evidence": evidence}])
+    with pytest.raises(ValueError, match=r"qa\.jsonl:1:.*same evidence span.*'d'"):
+        load_qa_examples(path, {"d": DOCUMENT})
+
+
 def test_duplicate_question_ids_are_rejected_with_both_line_numbers(tmp_path):
     path = tmp_path / "qa.jsonl"
     rows = [{"id": "q1", "question": "a?"}, {"id": "q2", "question": "b?"}]
