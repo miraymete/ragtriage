@@ -58,6 +58,10 @@ def _parse_evidence(raw: dict[str, Any], documents: Mapping[str, Document]) -> E
         raise ValueError("evidence is missing 'doc_id'")
     if doc_id not in documents:
         raise ValueError(f"unknown document {doc_id!r}")
+    for key in ("grade", "start", "end"):
+        # Pydantic would read true as 1, silently turning a typo into a real span or grade.
+        if isinstance(raw.get(key), bool):
+            raise ValueError(f"{key} must be a whole number, not true/false, in {doc_id!r}")
     if "quote" in raw:
         # Without this, a typo such as `grde` or a leftover `start`/`end` would be dropped silently.
         extra = sorted(set(raw) - {"doc_id", "quote", "grade"})

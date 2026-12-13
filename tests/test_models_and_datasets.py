@@ -144,6 +144,21 @@ def test_the_same_evidence_span_listed_twice_is_rejected(tmp_path):
         load_qa_examples(path, {"d": DOCUMENT})
 
 
+@pytest.mark.parametrize(
+    ("item", "key"),
+    [
+        ({"doc_id": "d", "quote": "İzmir", "grade": True}, "grade"),
+        ({"doc_id": "d", "start": True, "end": 5}, "start"),
+        ({"doc_id": "d", "start": 0, "end": True}, "end"),
+    ],
+)
+def test_true_or_false_is_not_accepted_as_a_number_in_evidence(tmp_path, item, key):
+    path = tmp_path / "qa.jsonl"
+    write_jsonl(path, [{"id": "q1", "question": "?", "evidence": [item]}])
+    with pytest.raises(ValueError, match=rf"qa\.jsonl:1:.*{key} must be a whole number"):
+        load_qa_examples(path, {"d": DOCUMENT})
+
+
 def test_duplicate_question_ids_are_rejected_with_both_line_numbers(tmp_path):
     path = tmp_path / "qa.jsonl"
     rows = [{"id": "q1", "question": "a?"}, {"id": "q2", "question": "b?"}]
