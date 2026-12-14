@@ -56,6 +56,9 @@ def _parse_evidence(raw: dict[str, Any], documents: Mapping[str, Document]) -> E
     doc_id = raw.get("doc_id")
     if doc_id is None:
         raise ValueError("evidence is missing 'doc_id'")
+    if not isinstance(doc_id, str):
+        # A list or mapping would crash the lookup below with a bare TypeError.
+        raise ValueError(f"doc_id must be a string, got {type(doc_id).__name__}: {doc_id!r}")
     if doc_id not in documents:
         raise ValueError(f"unknown document {doc_id!r}")
     for key in ("grade", "start", "end"):

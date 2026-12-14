@@ -102,6 +102,14 @@ def test_load_documents_says_when_the_path_is_a_file(tmp_path):
         ('{"id": "q", "question": "?", "evidence": ["d"]}', "evidence must be a mapping"),
         ('{"id": "q", "question": "?", "evidence": [{"quote": "Ankara"}]}', "missing 'doc_id'"),
         (
+            '{"id": "q", "question": "?", "evidence": [{"doc_id": ["d"], "quote": "Ankara"}]}',
+            "doc_id must be a string",
+        ),
+        (
+            '{"id": "q", "question": "?", "evidence": [{"doc_id": 5, "quote": "Ankara"}]}',
+            "doc_id must be a string",
+        ),
+        (
             '{"id": "q", "question": "?", "evidence": [{"doc_id": "d", "quote": ""}]}',
             "quote must be a non-empty string",
         ),
