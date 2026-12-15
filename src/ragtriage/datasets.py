@@ -100,7 +100,9 @@ def load_qa_examples(path: str | Path, documents: Mapping[str, Document]) -> lis
         raise ValueError(f"test set not found: {path}")
     examples: list[QAExample] = []
     seen_ids: dict[str, int] = {}
-    with Path(path).open(encoding="utf-8") as handle:
+    # utf-8-sig: Windows editors often add a BOM, which json.loads rejects on the first line.
+    # Documents are not treated this way, because stripping a BOM there would shift every span.
+    with Path(path).open(encoding="utf-8-sig") as handle:
         for line_number, line in enumerate(_lines(path, handle), start=1):
             if not line.strip():
                 continue

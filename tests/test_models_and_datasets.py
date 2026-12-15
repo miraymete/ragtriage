@@ -222,3 +222,11 @@ def test_test_set_says_when_the_file_is_not_utf8(tmp_path):
     path.write_bytes(b'{"id": "q1", "question": "\xff"}\n')
     with pytest.raises(ValueError, match=r"qa\.jsonl: not valid UTF-8"):
         load_qa_examples(path, {"d": DOCUMENT})
+
+
+def test_test_set_with_a_utf8_bom_loads(tmp_path):
+    # Windows editors often save JSONL with a BOM; json.loads rejects it on the first line.
+    path = tmp_path / "qa.jsonl"
+    path.write_bytes(b'\xef\xbb\xbf{"id": "q1", "question": "Soru?"}\n')
+    examples = load_qa_examples(path, {"d": DOCUMENT})
+    assert [e.id for e in examples] == ["q1"]
