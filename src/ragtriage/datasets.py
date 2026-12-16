@@ -65,6 +65,11 @@ def _parse_evidence(raw: dict[str, Any], documents: Mapping[str, Document]) -> E
         # Pydantic would read true as 1, silently turning a typo into a real span or grade.
         if isinstance(raw.get(key), bool):
             raise ValueError(f"{key} must be a whole number, not true/false, in {doc_id!r}")
+        # Likewise a quoted "12" would be read as 12; a stray string is more likely a slip.
+        if isinstance(raw.get(key), str):
+            raise ValueError(
+                f"{key} must be a whole number, not a string, in {doc_id!r}: {raw[key]!r}"
+            )
     if "quote" in raw:
         # Without this, a typo such as `grde` or a leftover `start`/`end` would be dropped silently.
         extra = sorted(set(raw) - {"doc_id", "quote", "grade"})
