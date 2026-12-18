@@ -182,6 +182,25 @@ def test_a_string_is_not_accepted_as_a_number_in_evidence(tmp_path, item, key):
         load_qa_examples(path, {"d": DOCUMENT})
 
 
+@pytest.mark.parametrize(
+    ("item", "missing"),
+    [
+        ({"doc_id": "d"}, "'start', 'end'"),
+        ({"doc_id": "d", "start": 0}, "'end'"),
+        ({"doc_id": "d", "end": 5}, "'start'"),
+    ],
+)
+def test_evidence_without_a_quote_or_a_full_span_says_what_is_missing(tmp_path, item, missing):
+    path = tmp_path / "qa.jsonl"
+    write_jsonl(path, [{"id": "q1", "question": "?", "evidence": [item]}])
+    with pytest.raises(
+        ValueError,
+        match=rf"qa\.jsonl:1:.*needs 'quote', or both 'start' and 'end'; missing {missing}",
+    ) as info:
+        load_qa_examples(path, {"d": DOCUMENT})
+    assert "validation error" not in str(info.value)
+
+
 def test_duplicate_question_ids_are_rejected_with_both_line_numbers(tmp_path):
     path = tmp_path / "qa.jsonl"
     rows = [{"id": "q1", "question": "a?"}, {"id": "q2", "question": "b?"}]

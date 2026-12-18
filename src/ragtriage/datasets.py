@@ -81,6 +81,13 @@ def _parse_evidence(raw: dict[str, Any], documents: Mapping[str, Document]) -> E
         if not isinstance(raw["quote"], str) or not raw["quote"]:
             raise ValueError(f"quote must be a non-empty string in {doc_id!r}: {raw['quote']!r}")
         return resolve_quote(documents[doc_id], raw["quote"], raw.get("grade", 1))
+    missing = [key for key in ("start", "end") if key not in raw]
+    if missing:
+        # Otherwise the user gets a pydantic dump that never mentions 'quote'.
+        raise ValueError(
+            f"evidence for {doc_id!r} needs 'quote', or both 'start' and 'end'; "
+            f"missing {', '.join(repr(key) for key in missing)}"
+        )
     evidence = Evidence.model_validate(raw)
     if evidence.end > len(documents[doc_id].text):
         raise ValueError(f"span [{evidence.start}, {evidence.end}) runs past end of {doc_id!r}")
