@@ -140,6 +140,32 @@ ragtriage run examples/turkish_quickstart/config.yaml --stats \
 What the intervals and p-values mean, and what they assume, is in
 [Uncertainty and paired comparison](../README.md#uncertainty-and-paired-comparison).
 
+## The test set is rejected
+
+The JSONL test set is read in full before anything runs, and the first bad line stops the run with
+exit code 2. Every message starts with `path:LINE:`, where `LINE` is the line in the JSONL file.
+Gold evidence is a character span in a document, so an evidence item needs `doc_id` plus either a
+`quote` (the loader finds the span) or both `start` and `end`.
+
+| Message | Cause and fix |
+|---|---|
+| `quote not found in 'doc': '...'` | The quote is not in that document. Copy it from the file exactly, including spaces, line breaks and Turkish characters such as `İ`, `ı` and `ş`. |
+| `quote appears more than once in 'doc': '...'` | A quote that occurs twice is ambiguous, and guessing could label the wrong passage. Make the quote longer until it occurs once. |
+| `unknown document 'x'` | `doc_id` must be the file name of a `.txt` file in `documents`, without `.txt`. |
+| `evidence for 'doc' needs 'quote', or both 'start' and 'end'; missing ...` | Add the missing key. |
+| `unknown key(s) [...] in evidence for 'doc'` | With `quote`, only `doc_id` and `grade` are allowed. Remove `start`/`end`, or fix the misspelled key. |
+| `span [a, b) runs past end of 'doc'` | `start` and `end` are character offsets, and `end` must not exceed the document length. |
+| `the same evidence span [a, b) is listed more than once for 'doc'` | Each evidence item counts as a separate gold passage, so a repeat would count twice. Delete one. |
+| `... must be a whole number, not true/false` or `... not a string` | `grade`, `start` and `end` are plain JSON numbers, not `true` or `"12"`. |
+| `'evidence' must be a list, got ...` | Use `"evidence": []` for a question the documents cannot answer. It is not `null`. |
+| `duplicate question id 'x' (first used on line N)` | Question ids must be unique, because results are matched by id. |
+| `Expecting property name enclosed in double quotes: ...` | The line is not valid JSON. Each line must be one complete JSON object. |
+| `test set not found: ...` or `test set must be a JSONL file, but this is a folder` | Check the `dataset` path. It is relative to the config file's folder. |
+| `the test set has no questions` | The file is empty or has only blank lines. |
+
+An empty `evidence` list is valid. It labels the question as unanswerable from this corpus, and
+retrieval metrics skip it.
+
 ## The config file is rejected
 
 The YAML file is checked in full before any model loads or any API call is made, and a problem stops

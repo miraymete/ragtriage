@@ -15,7 +15,7 @@ pip install -e ".[dev]"
 ragtriage run examples/turkish_quickstart/config.yaml --failures
 ```
 
-Windows setup, missing files or extras, and large reports: see [Troubleshooting](docs/troubleshooting.md).
+Windows setup, missing files or extras, rejected test sets or configs, and large reports: see [Troubleshooting](docs/troubleshooting.md).
 
 ## Define experiments in YAML
 
