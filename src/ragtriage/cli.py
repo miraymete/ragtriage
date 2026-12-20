@@ -417,6 +417,16 @@ def run(
                 err=True,
             )
             raise typer.Exit(code=2)
+        if target is not None:
+            # The nearest existing ancestor must be a folder, or mkdir fails after the run.
+            blocker = next((p for p in target.parents if p.exists()), None)
+            if blocker is not None and not blocker.is_dir():
+                typer.echo(
+                    f"error: {flag} {str(target)!r} cannot be written because "
+                    f"{str(blocker)!r} is a file, not a folder",
+                    err=True,
+                )
+                raise typer.Exit(code=2)
     # Check the option values here so the message names the flag, not a pydantic field.
     if not 0 < confidence < 1:
         typer.echo(

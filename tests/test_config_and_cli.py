@@ -223,6 +223,18 @@ def test_cli_rejects_an_output_path_that_is_a_folder_before_running(workspace, f
     assert "Scored" not in result.output
 
 
+@pytest.mark.parametrize("flag", ["--out", "--html"])
+def test_cli_rejects_an_output_path_under_a_file_before_running(workspace, flag):
+    # mkdir cannot create a folder inside a file, which would otherwise fail after the run.
+    config = write_config(workspace)
+    result = runner.invoke(app, ["run", str(config), flag, str(config / "nested" / "out.json")])
+    assert result.exit_code == 2
+    assert f"error: {flag}" in result.output
+    assert "is a file, not a folder" in result.output
+    assert "Traceback" not in result.output
+    assert "Scored" not in result.output
+
+
 @pytest.mark.parametrize(
     ("args", "message"),
     [
