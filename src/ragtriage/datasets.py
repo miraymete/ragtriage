@@ -7,6 +7,8 @@ from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from ragtriage.models import Document, Evidence, QAExample
 
 
@@ -104,6 +106,25 @@ def _lines(path: str | Path, handle: Iterable[str]) -> Iterator[str]:
         ) from error
 
 
+def _plain_validation_error(error: ValidationError) -> ValueError:
+    """Turn a pydantic error into one plain line, without its type codes and docs link."""
+    parts = []
+    for item in error.errors():
+        field = ".".join(str(part) for part in item["loc"])
+        kind = item["type"]
+        if kind == "missing":
+            text = "missing, add it"
+        elif kind == "extra_forbidden":
+            text = "unknown key, check the spelling"
+        elif kind == "value_error":
+            parts.append(str(item["msg"]).removeprefix("Value error, "))
+            continue
+        else:
+            text = str(item["msg"]).replace("Input should be", "must be")
+        parts.append(f"{field!r}: {text}" if field else text)
+    return ValueError("; ".join(parts))
+
+
 def load_qa_examples(path: str | Path, documents: Mapping[str, Document]) -> list[QAExample]:
     """Read a JSONL test set. Each evidence item has `doc_id` plus `quote` or `start`/`end`."""
     if Path(path).is_dir():
@@ -137,7 +158,10 @@ def load_qa_examples(path: str | Path, documents: Mapping[str, Document]) -> lis
                         )
                     spans.add(span)
                 raw["evidence"] = parsed
-                example = QAExample.model_validate(raw)
+                try:
+                    example = QAExample.model_validate(raw)
+                except ValidationError as invalid:
+                    raise _plain_validation_error(invalid) from invalid
                 if example.id in seen_ids:
                     raise ValueError(
                         f"duplicate question id {example.id!r} (first used on line "

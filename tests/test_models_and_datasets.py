@@ -226,6 +226,27 @@ def test_blank_question_id_or_text_is_rejected_with_line_number(tmp_path, row, m
         load_qa_examples(path, {"d": DOCUMENT})
 
 
+@pytest.mark.parametrize(
+    ("row", "message"),
+    [
+        ({"id": "q1"}, r"'question': missing, add it"),
+        ({"question": "a?"}, r"'id': missing, add it"),
+        ({"id": "q1", "question": "a?", "qestion": "x"}, r"'qestion': unknown key"),
+        ({"id": 1, "question": "a?"}, r"'id': must be a valid string"),
+        ({"id": "q1", "question": "a?", "reference_answer": 5}, r"'reference_answer': must be"),
+    ],
+)
+def test_bad_question_fields_give_one_plain_line_not_a_pydantic_dump(tmp_path, row, message):
+    path = tmp_path / "qa.jsonl"
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=rf"qa\.jsonl:1: .*{message}") as info:
+        load_qa_examples(path, {"d": DOCUMENT})
+    text = str(info.value)
+    assert "validation error" not in text
+    assert "pydantic" not in text
+    assert "\n" not in text
+
+
 @pytest.mark.parametrize("content", ["", "\n  \n"])
 def test_test_set_without_questions_is_rejected(tmp_path, content):
     path = tmp_path / "qa.jsonl"

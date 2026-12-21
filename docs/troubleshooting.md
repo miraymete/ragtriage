@@ -157,6 +157,8 @@ Gold evidence is a character span in a document, so an evidence item needs `doc_
 | `span [a, b) runs past end of 'doc'` | `start` and `end` are character offsets, and `end` must not exceed the document length. |
 | `the same evidence span [a, b) is listed more than once for 'doc'` | Each evidence item counts as a separate gold passage, so a repeat would count twice. Delete one. |
 | `... must be a whole number, not true/false` or `... not a string` | `grade`, `start` and `end` are plain JSON numbers, not `true` or `"12"`. |
+| `'question': missing, add it` or `'qestion': unknown key, check the spelling` | Each line needs `id` and `question`; the optional keys are `evidence`, `reference_answer` and `group`. Any other key is rejected, so a misspelled one is caught. |
+| `'id': must be a valid string` | `id`, `question`, `reference_answer` and `group` are JSON strings. Write `"id": "7"`, not `7`. |
 | `'evidence' must be a list, got ...` | Use `"evidence": []` for a question the documents cannot answer. It is not `null`. |
 | `duplicate question id 'x' (first used on line N)` | Question ids must be unique, because results are matched by id. |
 | `Expecting property name enclosed in double quotes: ...` | The line is not valid JSON. Each line must be one complete JSON object. |
