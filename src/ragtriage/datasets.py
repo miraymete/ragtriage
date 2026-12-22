@@ -106,10 +106,14 @@ def _lines(path: str | Path, handle: Iterable[str]) -> Iterator[str]:
         ) from error
 
 
-def _plain_validation_error(error: ValidationError) -> ValueError:
+def plain_validation_error(error: ValidationError) -> ValueError:
     """Turn a pydantic error into one plain line, without its type codes and docs link."""
+    items = error.errors()
+    if any(item["loc"][:1] == ("experiments",) and len(item["loc"]) > 1 for item in items):
+        # A bad experiment also makes pydantic report an empty list; that line only adds noise.
+        items = [item for item in items if item["type"] != "too_short"]
     parts = []
-    for item in error.errors():
+    for item in items:
         field = ".".join(str(part) for part in item["loc"])
         kind = item["type"]
         if kind == "missing":
@@ -117,8 +121,7 @@ def _plain_validation_error(error: ValidationError) -> ValueError:
         elif kind == "extra_forbidden":
             text = "unknown key, check the spelling"
         elif kind == "value_error":
-            parts.append(str(item["msg"]).removeprefix("Value error, "))
-            continue
+            text = str(item["msg"]).removeprefix("Value error, ")
         else:
             text = str(item["msg"]).replace("Input should be", "must be")
         parts.append(f"{field!r}: {text}" if field else text)
@@ -161,7 +164,7 @@ def load_qa_examples(path: str | Path, documents: Mapping[str, Document]) -> lis
                 try:
                     example = QAExample.model_validate(raw)
                 except ValidationError as invalid:
-                    raise _plain_validation_error(invalid) from invalid
+                    raise plain_validation_error(invalid) from invalid
                 if example.id in seen_ids:
                     raise ValueError(
                         f"duplicate question id {example.id!r} (first used on line "

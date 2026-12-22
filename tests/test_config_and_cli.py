@@ -404,3 +404,31 @@ def test_cli_says_when_the_config_file_does_not_exist(workspace):
     assert "config file not found" in result.output
     assert "nope.yaml" in result.output
     assert "Errno" not in result.output
+
+
+def test_cli_shows_a_bad_config_as_plain_lines_with_the_setting_path(workspace):
+    # Without this the user saw "2 validation errors for EvalConfig ... [type=extra_forbidden ...]".
+    path = write_config(
+        workspace,
+        "documents: docs\ndataset: qa.jsonl\nk: 1\ndepth: 5\nexperiments:\n"
+        "  - name: x\n"
+        "    chunker: {type: fixed, size: 50, ovrlap: 2}\n"
+        "    retriever: {type: bm25}\n"
+        "  - name: y\n"
+        "    chunker: {type: fixed, size: 50, overlap: 50}\n"
+        "    retriever: {type: bm25}\n",
+    )
+    result = runner.invoke(app, ["run", str(path)])
+    assert result.exit_code == 2
+    assert "'experiments.0.chunker.fixed.ovrlap': unknown key, check the spelling" in result.output
+    assert "'experiments.1.chunker.fixed': overlap must be in [0, size)" in result.output
+    for noise in ("validation error", "pydantic.dev", "[type=", "at least 1 item"):
+        assert noise not in result.output
+
+
+def test_cli_keeps_the_empty_experiments_message_when_nothing_else_is_wrong(workspace):
+    path = write_config(workspace, "documents: docs\ndataset: qa.jsonl\nexperiments: []\n")
+    result = runner.invoke(app, ["run", str(path)])
+    assert result.exit_code == 2
+    assert "'experiments': " in result.output
+    assert "pydantic.dev" not in result.output

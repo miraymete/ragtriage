@@ -11,8 +11,10 @@ from typing import Annotated, Any
 
 import typer
 import yaml
+from pydantic import ValidationError
 
 from ragtriage.config import EvalConfig, load_config
+from ragtriage.datasets import plain_validation_error
 from ragtriage.generation.cache import CacheError
 from ragtriage.generation.generator import GenerationStatus, Generator
 from ragtriage.generation.judge import FaithfulnessJudge
@@ -447,7 +449,9 @@ def run(
         check_report_options(report_options, config.depth)
         retrieval = run_retrieval(config)
     except (ValueError, ImportError, OSError, yaml.YAMLError) as error:
-        typer.echo(f"error: {error}", err=True)
+        # A pydantic dump shows type codes and a docs link; the setting path and reason are enough.
+        shown = plain_validation_error(error) if isinstance(error, ValidationError) else error
+        typer.echo(f"error: {shown}", err=True)
         raise typer.Exit(code=2) from error
     examples, outputs = retrieval.examples, retrieval.experiments
     results = [result for result, _ in outputs]
