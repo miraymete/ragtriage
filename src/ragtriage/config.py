@@ -69,7 +69,9 @@ ChunkerSpec = Annotated[
 
 class HashingEmbedderSpec(_Spec):
     type: Literal["hashing"]
-    dim: int = Field(default=16384, ge=1)
+    # One float32 per dimension per chunk, so a typo like an extra zero must fail here and not as a
+    # MemoryError in the middle of the run.
+    dim: int = Field(default=16384, ge=1, le=1_048_576)
     ngram_min: int = Field(default=3, ge=1)
     ngram_max: int = Field(default=5, ge=1)
 

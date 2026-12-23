@@ -318,6 +318,22 @@ def test_load_config_rejects_a_blank_experiment_name(workspace, name):
         load_config(path)
 
 
+def test_load_config_rejects_a_hashing_dim_too_large_to_allocate(workspace):
+    path = write_config(
+        workspace,
+        """\
+        documents: docs
+        dataset: qa.jsonl
+        experiments:
+          - name: a
+            chunker: {type: fixed, size: 10}
+            retriever: {type: vector, embedder: {type: hashing, dim: 99999999999}}
+        """,
+    )
+    with pytest.raises(ValidationError, match="dim"):
+        load_config(path)
+
+
 @pytest.mark.parametrize(
     "retriever",
     ["{type: bm25, k1: .inf}", "{type: bm25, b: .nan}"],
