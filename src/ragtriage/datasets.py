@@ -120,6 +120,10 @@ def plain_validation_error(error: ValidationError) -> ValueError:
             text = "missing, add it"
         elif kind == "extra_forbidden":
             text = "unknown key, check the spelling"
+        elif kind == "too_short":
+            # pydantic says "Tuple should have at least 1 item after validation, not 0".
+            minimum = item.get("ctx", {}).get("min_length", 1)
+            text = f"needs at least {minimum} entr{'y' if minimum == 1 else 'ies'}, add one"
         elif kind == "value_error":
             text = str(item["msg"]).removeprefix("Value error, ")
         else:

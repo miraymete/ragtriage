@@ -446,5 +446,5 @@ def test_cli_keeps_the_empty_experiments_message_when_nothing_else_is_wrong(work
     path = write_config(workspace, "documents: docs\ndataset: qa.jsonl\nexperiments: []\n")
     result = runner.invoke(app, ["run", str(path)])
     assert result.exit_code == 2
-    assert "'experiments': " in result.output
+    assert "'experiments': needs at least 1 entry, add one" in result.output
     assert "pydantic.dev" not in result.output
