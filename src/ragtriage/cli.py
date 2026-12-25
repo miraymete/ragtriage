@@ -439,6 +439,9 @@ def run(
         if count < 1:
             typer.echo(f"error: {flag} must be at least 1; got {count}", err=True)
             raise typer.Exit(code=2)
+    if seed < 0:
+        typer.echo(f"error: --seed must be 0 or greater; got {seed}", err=True)
+        raise typer.Exit(code=2)
     report_options = ReportOptions(detail=html_detail or HtmlDetail.COMPACT, max_rank=html_depth)
     try:
         bootstrap = BootstrapSettings(confidence=confidence, n_resamples=resamples, seed=seed)

@@ -242,6 +242,7 @@ def test_cli_rejects_an_output_path_under_a_file_before_running(workspace, flag)
         (["--confidence", "0"], "--confidence must be between 0 and 1"),
         (["--resamples", "0"], "--resamples must be at least 1"),
         (["--permutations", "0"], "--permutations must be at least 1"),
+        (["--seed", "-1"], "--seed must be 0 or greater"),
     ],
 )
 def test_cli_names_the_flag_for_a_bad_statistics_value(workspace, args, message):
