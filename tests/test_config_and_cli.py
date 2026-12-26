@@ -210,6 +210,17 @@ def test_cli_creates_missing_folders_for_its_outputs(workspace):
     assert html.read_text("utf-8").startswith("<!doctype html>")
 
 
+def test_cli_rejects_the_same_path_for_out_and_html_before_running(workspace):
+    # Otherwise the HTML silently replaces the JSON (or the reverse) and both say "Wrote".
+    target = workspace / "results.json"
+    args = ["run", str(write_config(workspace)), "--out", str(target), "--html", str(target)]
+    result = runner.invoke(app, args)
+    assert result.exit_code == 2
+    assert "--out and --html both point to" in result.output
+    assert "Scored" not in result.output
+    assert not target.exists()
+
+
 @pytest.mark.parametrize("flag", ["--out", "--html"])
 def test_cli_rejects_an_output_path_that_is_a_folder_before_running(workspace, flag):
     # Otherwise the run finishes (and may pay for generation) and then dies with a traceback.

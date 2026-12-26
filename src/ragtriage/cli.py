@@ -429,6 +429,13 @@ def run(
                     err=True,
                 )
                 raise typer.Exit(code=2)
+    # Both files written to one path: the second write would silently replace the first.
+    if out is not None and html is not None and out.resolve() == html.resolve():
+        typer.echo(
+            f"error: --out and --html both point to {str(out)!r}; give each its own file",
+            err=True,
+        )
+        raise typer.Exit(code=2)
     # Check the option values here so the message names the flag, not a pydantic field.
     if not 0 < confidence < 1:
         typer.echo(
