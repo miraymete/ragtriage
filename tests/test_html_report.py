@@ -909,8 +909,14 @@ def test_compact_stop_keeps_the_question_that_stopped_the_run(tmp_path):
     [
         (["--html-depth", "2"], "need --html"),
         (["--html-detail", "full"], "need --html"),
-        (["--html", "r.html", "--html-depth", "0"], "between 1 and the run's depth (5)"),
-        (["--html", "r.html", "--html-depth", "6"], "between 1 and the run's depth (5)"),
+        (
+            ["--html", "r.html", "--html-depth", "0"],
+            "--html-depth must be between 1 and the run's depth (5), got 0",
+        ),
+        (
+            ["--html", "r.html", "--html-depth", "6"],
+            "--html-depth must be between 1 and the run's depth (5), got 6",
+        ),
     ],
     ids=["depth_alone", "detail_alone", "zero", "above_depth"],
 )

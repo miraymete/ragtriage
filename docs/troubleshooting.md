@@ -107,7 +107,7 @@ ragtriage run CONFIG --html report.html --html-depth 5
 ```
 
 - `--html-depth` must be between 1 and the config's `depth`; otherwise the run stops before
-  retrieval with `error: the HTML display depth must be between 1 and the run's depth ...`.
+  retrieval with `error: --html-depth must be between 1 and the run's depth ...`.
 - `--html-detail` and `--html-depth` need `--html`; otherwise:
   `error: --html-detail and --html-depth need --html`.
 - When generation ran, the context sent to the model stays complete whatever `--html-depth` is, so

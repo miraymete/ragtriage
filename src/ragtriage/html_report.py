@@ -71,8 +71,7 @@ def check_report_options(options: ReportOptions, depth: int) -> None:
     """A limit outside 1..depth could only hide everything or do nothing, so it is an error."""
     if options.max_rank is not None and not 1 <= options.max_rank <= depth:
         raise ValueError(
-            f"the HTML display depth must be between 1 and the run's depth ({depth}), "
-            f"got {options.max_rank}"
+            f"--html-depth must be between 1 and the run's depth ({depth}), got {options.max_rank}"
         )
 
 
