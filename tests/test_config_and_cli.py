@@ -258,10 +258,22 @@ def test_cli_rejects_an_output_path_under_a_file_before_running(workspace, flag)
 )
 def test_cli_names_the_flag_for_a_bad_statistics_value(workspace, args, message):
     # Without this the user saw "1 validation error for BootstrapSettings / n_resamples ...".
-    result = runner.invoke(app, ["run", str(write_config(workspace)), *args])
+    result = runner.invoke(app, ["run", str(write_config(workspace)), "--stats", *args])
     assert result.exit_code == 2
     assert f"error: {message}" in result.output
     assert "validation error" not in result.output
+
+
+@pytest.mark.parametrize(
+    "args",
+    [["--confidence", "0.9"], ["--resamples", "50", "--seed", "3"], ["--permutations", "10"]],
+)
+def test_cli_rejects_statistics_settings_when_no_statistics_are_requested(workspace, args):
+    # Otherwise the setting is accepted and silently changes nothing.
+    result = runner.invoke(app, ["run", str(write_config(workspace)), *args])
+    assert result.exit_code == 2
+    assert f"error: {', '.join(a for a in args if a.startswith('--'))} only apply" in result.output
+    assert "Scored" not in result.output
 
 
 def test_cli_failures_flag_names_the_failed_question(workspace):

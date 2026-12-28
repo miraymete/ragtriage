@@ -377,12 +377,19 @@ def run(
     candidate: Annotated[
         str | None, typer.Option(help="Experiment B for a paired comparison (B - A).")
     ] = None,
-    confidence: Annotated[float, typer.Option(help="Bootstrap confidence level.")] = 0.95,
-    resamples: Annotated[int, typer.Option(help="Bootstrap resamples.")] = 10_000,
+    confidence: Annotated[
+        float | None, typer.Option(help="Bootstrap confidence level. Default: 0.95.")
+    ] = None,
+    resamples: Annotated[
+        int | None, typer.Option(help="Bootstrap resamples. Default: 10000.")
+    ] = None,
     permutations: Annotated[
-        int, typer.Option(help="Random sign patterns when an exact test is too large.")
-    ] = 100_000,
-    seed: Annotated[int, typer.Option(help="Seed for resampling and random sign patterns.")] = 0,
+        int | None,
+        typer.Option(help="Random sign patterns when an exact test is too large. Default: 100000."),
+    ] = None,
+    seed: Annotated[
+        int | None, typer.Option(help="Seed for resampling and random sign patterns. Default: 0.")
+    ] = None,
     html: Annotated[
         Path | None, typer.Option(help="Also write a single-file HTML report of this run.")
     ] = None,
@@ -436,6 +443,29 @@ def run(
             err=True,
         )
         raise typer.Exit(code=2)
+    # These settings only matter when some statistics are computed; ignoring them would look
+    # like they took effect.
+    given = [
+        flag
+        for flag, value in (
+            ("--confidence", confidence),
+            ("--resamples", resamples),
+            ("--permutations", permutations),
+            ("--seed", seed),
+        )
+        if value is not None
+    ]
+    if given and not (stats or baseline is not None or group_stats):
+        typer.echo(
+            f"error: {', '.join(given)} only apply with --stats, --group-stats or "
+            "--baseline/--candidate; none of them was given, so nothing would use it",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    confidence = 0.95 if confidence is None else confidence
+    resamples = 10_000 if resamples is None else resamples
+    permutations = 100_000 if permutations is None else permutations
+    seed = 0 if seed is None else seed
     # Check the option values here so the message names the flag, not a pydantic field.
     if not 0 < confidence < 1:
         typer.echo(
