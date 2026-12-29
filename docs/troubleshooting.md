@@ -165,6 +165,8 @@ Gold evidence is a character span in a document, so an evidence item needs `doc_
 | `Expecting property name enclosed in double quotes: ...` | The line is not valid JSON. Each line must be one complete JSON object. |
 | `test set not found: ...` or `test set must be a JSONL file, but this is a folder` | Check the `dataset` path. It is relative to the config file's folder. |
 | `the test set has no questions` | The file is empty or has only blank lines. |
+| `no answerable examples to score` | Every question has an empty `evidence` list, so retrieval metrics have nothing to measure. Add `evidence` to at least one question. |
+| `documents folder not found: ...`, `documents must be a folder of .txt files, but this is a file: ...` or `no .txt files in ...` | Point `documents` at a folder that directly contains `.txt` files; subfolders and other extensions are not read. The path is relative to the config file's folder. |
 
 An empty `evidence` list is valid. It labels the question as unanswerable from this corpus, and
 retrieval metrics skip it.
