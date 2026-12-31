@@ -167,6 +167,7 @@ Gold evidence is a character span in a document, so an evidence item needs `doc_
 | `the test set has no questions` | The file is empty or has only blank lines. |
 | `no answerable examples to score` | Every question has an empty `evidence` list, so retrieval metrics have nothing to measure. Add `evidence` to at least one question. |
 | `documents folder not found: ...`, `documents must be a folder of .txt files, but this is a file: ...` or `no .txt files in ...` | Point `documents` at a folder that directly contains `.txt` files; subfolders and other extensions are not read. The path is relative to the config file's folder. |
+| `experiment '...' produced no chunks` | Every `.txt` file in the documents folder is empty, so there is nothing to search. Add text to at least one document. |
 
 An empty `evidence` list is valid. It labels the question as unanswerable from this corpus, and
 retrieval metrics skip it.

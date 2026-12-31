@@ -472,3 +472,13 @@ def test_cli_keeps_the_empty_experiments_message_when_nothing_else_is_wrong(work
     assert result.exit_code == 2
     assert "'experiments': needs at least 1 entry, add one" in result.output
     assert "pydantic.dev" not in result.output
+
+
+def test_all_empty_documents_say_so_instead_of_an_empty_chunk_list(workspace):
+    (workspace / "docs" / "a.txt").write_text("", "utf-8")
+    (workspace / "qa.jsonl").write_text('{"id": "q1", "question": "Efes nerede?"}\n', "utf-8")
+    result = runner.invoke(app, ["run", str(write_config(workspace))])
+    assert result.exit_code == 2
+    assert "experiment 'one' produced no chunks" in result.output
+    assert "every document is empty" in result.output
+    assert "empty chunk list" not in result.output

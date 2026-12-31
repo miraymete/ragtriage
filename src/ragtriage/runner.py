@@ -183,6 +183,12 @@ def run_retrieval(config: EvalConfig) -> RetrievalOutputs:
             for document in documents.values()
             for chunk in build_chunks(experiment.chunker, document)
         ]
+        if not chunks:
+            # Otherwise the retriever fails with "cannot index an empty chunk list".
+            raise ValueError(
+                f"experiment {experiment.name!r} produced no chunks; "
+                "every document is empty, so there is nothing to search"
+            )
         started = perf_counter()
         retriever = build_retriever(experiment.retriever, chunks, embedders)
         index_seconds = perf_counter() - started
