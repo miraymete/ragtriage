@@ -116,6 +116,19 @@ ragtriage run CONFIG --html report.html --html-depth 5
 What the compact page keeps and leaves out is described in
 [Report detail and size](../README.md#report-detail-and-size).
 
+## The --out or --html path is rejected
+
+`--out` and `--html` are checked before any retrieval or paid generation, so a bad path costs nothing.
+The run stops with exit code 2:
+
+| Message | Cause and fix |
+|---|---|
+| `error: --out 'results' is a folder; give a file name, for example --out results/run.json` (also `--html`) | The path names an existing folder. Add a file name. |
+| `error: --out 'a/b.json' cannot be written because 'a' is a file, not a folder` (also `--html`) | A part of the path before the file name is an existing file, so the folder cannot be created. Choose another location. |
+| `error: --out and --html both point to 'x'; give each its own file` | The second write would silently replace the first. Use different file names. |
+
+Missing folders in the path are created for you.
+
 ## Statistics and paired-comparison options are rejected
 
 `--stats`, `--baseline`, `--candidate` and `--group-stats` check their input before anything is
@@ -129,6 +142,7 @@ computed, and stop with exit code 2. The messages and what to do:
 | `error: --confidence only apply with --stats, ...` (also `--resamples`, `--permutations`, `--seed`) | These settings tune the statistics. Without `--stats`, `--group-stats` or `--baseline`/`--candidate` nothing would use them, so the run stops instead of ignoring them. Add one of those flags. |
 | `error: --confidence must be between 0 and 1, exclusive; got 2.0` | `--confidence` is a fraction such as `0.95`, not a percentage. |
 | `error: --resamples must be at least 1; got 0` (also `--permutations`) | Both counts need at least one draw. The defaults are 10000 and 100000. |
+| `error: --seed must be 0 or greater; got -1` | The seed feeds numpy, which rejects negative values. Use `0` or any positive integer. |
 | `error: group statistics need a group for every scored question; 21 have none, e.g. ['q01', ...]` | `--group-stats` resamples whole groups, such as source articles, so every scored question in the test set needs a `group` field. The quickstart test set has none; the XQuAD-tr one does. Without groups, use `--stats` instead. |
 
 Quote experiment names that contain spaces:
