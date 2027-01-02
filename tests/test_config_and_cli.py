@@ -482,3 +482,16 @@ def test_all_empty_documents_say_so_instead_of_an_empty_chunk_list(workspace):
     assert "experiment 'one' produced no chunks" in result.output
     assert "every document is empty" in result.output
     assert "empty chunk list" not in result.output
+
+
+def test_cli_says_an_empty_model_name_must_not_be_empty(workspace):
+    path = write_config(
+        workspace,
+        "documents: docs\ndataset: qa.jsonl\nexperiments:"
+        + EXPERIMENT.format(name="one")
+        + "generation: {generator: {provider: anthropic, model: ''}}\n",
+    )
+    result = runner.invoke(app, ["run", str(path)])
+    assert result.exit_code == 2
+    assert "'generation.generator.model': must not be empty" in result.output
+    assert "String should have" not in result.output

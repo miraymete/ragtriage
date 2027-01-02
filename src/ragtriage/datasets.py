@@ -124,6 +124,10 @@ def plain_validation_error(error: ValidationError) -> ValueError:
             # pydantic says "Tuple should have at least 1 item after validation, not 0".
             minimum = item.get("ctx", {}).get("min_length", 1)
             text = f"needs at least {minimum} entr{'y' if minimum == 1 else 'ies'}, add one"
+        elif kind == "string_too_short":
+            # pydantic says "String should have at least 1 character".
+            minimum = item.get("ctx", {}).get("min_length", 1)
+            text = "must not be empty" if minimum == 1 else f"needs at least {minimum} characters"
         elif kind == "value_error":
             text = str(item["msg"]).removeprefix("Value error, ")
         else:
